@@ -328,10 +328,9 @@ export const GUIDES: Guide[] = [
 		title: 'Where does your salary rank? UK full-time pay in 2026',
 		h1: 'Where does your salary rank?',
 		description: 'The share of UK full-time jobs paid less than each salary, median pay by region and constituency with take-home, and the median since 1999, from ASHE 2026.',
-		published: '2026-11-10',
-		reviewedOn: '2026-11-10',
+		published: '2026-11-16',
+		reviewedOn: '2026-11-16',
 		calculator: TAKE_HOME,
-		draft: true,
 	},
 ];
 
