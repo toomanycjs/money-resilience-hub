@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 const MANIFEST = 'indexnow-manifest.json';
+/** The day the site is built for, as the pages render it. */
+const BUILD_DAY = process.env.BUILD_DATE ?? new Date().toISOString().slice(0, 10);
 
 /**
  * Submits new and updated pages to IndexNow (Bing, Yandex, and other
@@ -49,7 +51,10 @@ export default function indexNow({ key }) {
 						const rel = path.relative(distDir, file).split(path.sep).join('/');
 						if (rel === '404.html') continue;
 						const urlPath = rel === 'index.html' ? '/' : '/' + rel.replace(/index\.html$/, '');
-						const html = await readFile(file);
+						// The build date sits in the calculators' markup (data-as-at, and a date
+						// field's default value); it changes every day without the page changing,
+						// so it is left out of the fingerprint. Real dates on the page are kept.
+						const html = (await readFile(file, 'utf8')).replace(/data-as-at="[^"]*"/g, '').split(`value="${BUILD_DAY}"`).join('').split(`&quot;${BUILD_DAY}&quot;`).join('');
 						// Pages that ask not to be indexed (e.g. /tools/my-results/) are not submitted.
 						if (/<meta name="robots" content="noindex/i.test(html.toString())) continue;
 						manifest[new URL(urlPath, site).href] = createHash('sha256').update(html).digest('hex');
