@@ -194,10 +194,9 @@ export const GUIDES: Guide[] = [
 		title: 'Fiscal drag: how many more people pay the higher rate',
 		h1: 'How many more people pay the higher rate than in 1990?',
 		description: 'Taxpayers at the higher and additional rates every year since 1990/91, from HMRC tables, next to the higher rate threshold in cash and in current prices.',
-		published: '2026-11-10',
-		reviewedOn: '2026-11-10',
+		published: '2026-11-24',
+		reviewedOn: '2026-11-24',
 		calculator: TAKE_HOME,
-		draft: true,
 	},
 	{
 		slug: 'pensioners-and-income-tax',
@@ -239,10 +238,9 @@ export const GUIDES: Guide[] = [
 			following && nextTradingAllowance !== null
 				? `The trading allowance is ${money(tradingAllowance, 0)} in ${year.label} and ${money(nextTradingAllowance, 0)} from ${longDate(following.starts)}. Three side hustles worked for both years: tax, Class 4, what is due and when.`
 				: `The trading allowance of ${money(tradingAllowance, 0)} in ${year.label} and what follows it. Three side hustles worked through the rules: tax, Class 4, what is due and when.`,
-		published: '2026-11-10',
-		reviewedOn: '2026-11-10',
+		published: '2026-11-24',
+		reviewedOn: '2026-11-24',
 		calculator: SIDE_HUSTLE,
-		draft: true,
 	},
 	{
 		slug: 'salary-sacrifice-now-and-from-april-2029',

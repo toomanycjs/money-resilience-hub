@@ -3,6 +3,7 @@ import { dayMonthAfter, getYear, nextYear, previousYear, resolve, NATION_LABEL }
 import { money, pct, longDate } from '@money-resilience-hub/calculators';
 import { BUILD_DATE, CURRENT_YEAR } from '../../config/site';
 import SimpleCalculator from '../../layouts/SimpleCalculator.astro';
+import { guideLink } from '../../lib/guides';
 
 const year = getYear(CURRENT_YEAR.taxYear);
 const next = nextYear(year.taxYear);
@@ -108,6 +109,7 @@ const faqs = [
 	faqs={faqs}
 	limits="It does not model a trading loss, the cash basis rules, payments on account already made or a balancing payment in a later year, the annual maximum for someone who also pays employee National Insurance, Class 2 contributions, tax collected through a tax code, or VAT. It never suggests what to do with the result."
 	related={[
+		guideLink('side-hustles-after-the-trading-allowance-triples', 'Three side hustles worked for this year and next, with what is due and when.'),
 		{ title: 'Take-home pay calculator', href: '/calculators/take-home-pay/', desc: 'The pay that the profit sits on top of.' },
 		{ title: 'Savings interest tax calculator', href: '/calculators/savings-tax/', desc: 'Interest on top of pay, with the personal savings allowance.' },
 		{ title: `Rates and allowances for ${year.label}`, href: `/rates/${year.taxYear}/`, desc: 'Every figure this tool uses, with its source and the date it was checked.' },
