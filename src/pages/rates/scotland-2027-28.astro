@@ -58,7 +58,7 @@ const hasGuide = Object.keys(import.meta.glob('../guides/scottish-income-tax.ast
 const checked = isSet ? nextBands.map((b) => b.verified).filter(Boolean).sort() : [];
 ---
 
-<Base title={`Scottish income tax ${next.label}: bands and rates, with sources`} description={`Scottish income tax bands and rates for ${next.label} as they are set, each with its source and status, and take-home at sample salaries next to ${now.label}.`} breadcrumb={`Scottish income tax ${next.label}`} taxYears={[now.taxYear, next.taxYear]}>
+<Base title={`Scottish income tax bands ${next.label}: rates and thresholds`} description={`Scottish income tax bands and rates for ${next.label} as they are set, each with its source and status, and take-home at sample salaries next to ${now.label}.`} breadcrumb={`Scottish income tax ${next.label}`} taxYears={[now.taxYear, next.taxYear]}>
 	<article class="prose">
 		<div class="page-head">
 			<p class="kicker"><a href="/rates/">Rates</a></p>

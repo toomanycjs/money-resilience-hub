@@ -9,6 +9,7 @@ import { getYear, listYears, nextYear, RulesUnavailableError } from '@money-resi
 import { TOOLS, defaultForm, longDate, renderLedger, renderSimpleFigure, renderSimpleRulesUsed, type SimpleForm } from '@money-resilience-hub/calculators';
 import AdSlot from '../components/AdSlot.astro';
 import Faq from '../components/Faq.astro';
+import { lastmodFor } from '../lib/lastmod.mjs';
 import Related from '../components/Related.astro';
 import WhatChanges from '../components/WhatChanges.astro';
 import { BUILD_DATE, CURRENT_YEAR, SITE_URL } from '../config/site';
@@ -53,6 +54,7 @@ const ratesPath = `/rates/${year.taxYear}/`;
 const years = listYears();
 const fieldId = (id: string) => `f-${id}`;
 const visible = (f: (typeof tool.fields)[number]) => !f.showWhen || f.showWhen.values.includes(values[f.showWhen.field]);
+const updated = lastmodFor(Astro.url.pathname, [year.taxYear, ...(following ? [following.taxYear] : [])]) ?? BUILD_DATE;
 ---
 
 <Base title={title} description={description} breadcrumb={breadcrumb} faqs={faqs} taxYears={[year.taxYear, ...(following ? [following.taxYear] : [])]}>
@@ -60,6 +62,7 @@ const visible = (f: (typeof tool.fields)[number]) => !f.showWhen || f.showWhen.v
 		<p class="kicker"><a href="/calculators/">Calculators</a></p>
 		<h1>{h1}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<p class="small quiet">Updated <time datetime={updated}>{longDate(updated)}</time>.</p>
 	</div>
 
 	<div class="calc" data-calculator data-tool={tool.id} data-as-at={BUILD_DATE} data-site-url={SITE_URL} data-defaults={JSON.stringify(values)}>

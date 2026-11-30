@@ -30,7 +30,7 @@ const hasConverter = Object.keys(import.meta.glob('../calculators/hourly-to-sala
 const hoursRows = [20, 30, 35, HOURS_PER_WEEK, 40].map((hours) => {
 	const gross = salaryForHourly(rate, hours);
 	const r = takeHome({ gross, nation: 'england-ni', asAt: BUILD_DATE }, { withMarginal: false });
-	return { hours, gross, monthly: r.periods.monthly, weekly: r.periods.weekly, perHour: r.takeHome / (hours * WEEKS_PER_YEAR) };
+	return { hours, gross, grossWeekly: rate * hours, monthly: r.periods.monthly, weekly: r.periods.weekly, perHour: r.takeHome / (hours * WEEKS_PER_YEAR) };
 });
 
 const cfg = getYear(b.taxYear).minimumWage;
@@ -61,7 +61,7 @@ const related = [
 ---
 
 <Calculator
-	title={`${label} an hour after tax ${year.label}: take-home on a ${HOURS_PER_WEEK}-hour week`}
+	title={`${label} an hour after tax: ${money(b.periods.monthly, 0)} a month (${year.label})`}
 	description={`${label} an hour is ${money(amount, 0)} a year on a ${HOURS_PER_WEEK}-hour week, or ${money(b.periods.monthly, 0)} a month after tax and National Insurance in ${year.label}, with each deduction sourced to gov.uk.`}
 	h1={`${label} an hour after tax`}
 	subtitle={`${money(b.periods.monthly, 0)} a month in ${year.label} on a ${HOURS_PER_WEEK}-hour week, which is ${money(amount, 0)} a year before tax. England, Wales and Northern Ireland, before any pension or student loan.`}
@@ -79,13 +79,14 @@ const related = [
 	<Fragment slot="how">
 		<h3>{label} an hour by hours worked</h3>
 		<table>
-			<thead><tr><th scope="col">Hours a week</th><th scope="col" class="num">Before tax a year</th><th scope="col" class="num">Take-home a month</th><th scope="col" class="num">Take-home a week</th><th scope="col" class="num">Kept per hour</th></tr></thead>
+			<thead><tr><th scope="col">Hours a week</th><th scope="col" class="num">Before tax a week</th><th scope="col" class="num">Before tax a year</th><th scope="col" class="num">Take-home a month</th><th scope="col" class="num">Take-home a week</th><th scope="col" class="num">Kept per hour</th></tr></thead>
 			<tbody>
 				{hoursRows.map((r) => (
-					<tr><th scope="row">{r.hours}</th><td class="num">{money(r.gross, 0)}</td><td class="num">{money(r.monthly, 0)}</td><td class="num">{money(r.weekly, 0)}</td><td class="num">{money(r.perHour, 2)}</td></tr>
+					<tr><th scope="row">{r.hours}</th><td class="num">{money(r.grossWeekly, 2)}</td><td class="num">{money(r.gross, 0)}</td><td class="num">{money(r.monthly, 0)}</td><td class="num">{money(r.weekly, 0)}</td><td class="num">{money(r.perHour, 2)}</td></tr>
 				))}
 			</tbody>
 		</table>
+		<p>Before tax, {label} × {HOURS_PER_WEEK} hours = {money(rate * HOURS_PER_WEEK, 2)} a week, and {label} × {hoursRows.at(-1)!.hours} hours = {money(hoursRows.at(-1)!.grossWeekly, 2)} a week.</p>
 		<p>The rest of this page uses {HOURS_PER_WEEK} hours a week for {WEEKS_PER_YEAR} weeks: {label} × {HOURS_PER_WEEK} × {WEEKS_PER_YEAR} = {money(amount, 0)} a year.</p>
 
 		{wageRows.length > 0 && (

@@ -7,11 +7,11 @@ interface Props {
 const { faqs } = Astro.props;
 ---
 
-<dl class="faq">
+<div class="faq">
 	{faqs.map((f) => (
-		<>
-			<dt>{f.q}</dt>
-			<dd>{f.a}</dd>
-		</>
+		<div class="faq-item">
+			<h3>{f.q}</h3>
+			<p>{f.a}</p>
+		</div>
 	))}
-</dl>
+</div>

@@ -389,8 +389,8 @@ button.link {
 .actions .note { flex-basis: 100%; color: var(--quiet); font-size: 0.85rem; margin: 0; }
 
 /* FAQ and related */
-.faq dt { font-weight: 600; margin-top: 1rem; }
-.faq dd { margin: 0.25rem 0 0; }
+.faq h3 { font-family: inherit; font-size: 1rem; font-weight: 600; line-height: 1.4; margin: 1rem 0 0; }
+.faq p { margin: 0.25rem 0 0; }
 .related ul { padding-left: 1.1rem; }
 
 /* Ad slots: reserved size, labelled, never styled like content */

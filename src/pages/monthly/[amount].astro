@@ -49,7 +49,7 @@ const related = [
 ---
 
 <Calculator
-	title={`${label} a month after tax ${year.label}: take-home with sources`}
+	title={`${label} a month is ${money(b.periods.monthly, 0)} after tax (${money(amount, 0)} a year)`}
 	description={`${label} a month before tax is ${money(b.periods.monthly, 0)} a month after tax and National Insurance in ${year.label} (${money(amount, 0)} a year). Every deduction is shown with its gov.uk source.`}
 	h1={`${label} a month after tax`}
 	subtitle={`${money(b.periods.monthly, 0)} a month in ${year.label} from pay of ${label} a month before tax, which is ${money(amount, 0)} a year. England, Wales and Northern Ireland, before any pension or student loan.`}

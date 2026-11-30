@@ -43,12 +43,15 @@ const related = [
 			: []),
 	...thresholds.map((a) => ({ title: `${money(a, 0)} after tax${where}`, href: href(a), desc: 'A salary that sits on a threshold.' })),
 	{ title: 'Take-home pay calculator', href: '/calculators/take-home-pay/', desc: 'Change the salary, add a pension or a tax code.' },
+	{ title: 'Pay rise calculator', href: '/calculators/pay-rise/', desc: `What a rise on ${label} adds to take-home pay, and any threshold it crosses.` },
+	{ title: 'Bonus tax calculator', href: '/calculators/bonus-tax/', desc: 'Income tax, National Insurance and student loan on a one-off bonus.' },
+	{ title: 'Pension contribution calculator', href: '/calculators/pension-contributions/', desc: 'The cost to take-home pay of a pension contribution under each method.' },
 	{ title: `Rates and allowances for ${year.label}`, href: `/rates/${year.taxYear}/`, desc: 'Every figure on this page, with its source and the date it was checked.' },
 ];
 ---
 
 <Calculator
-	title={scottish ? `${label} after tax in Scotland ${year.label}: take-home pay` : `${label} after tax ${year.label}: take-home, sourced to gov.uk`}
+	title={scottish ? `${label} after tax in Scotland: ${money(b.periods.monthly, 0)} a month (${year.label})` : `${label} after tax: ${money(b.periods.monthly, 0)} a month take-home (${year.label})`}
 	description={`${label} a year${where} is ${money(b.periods.monthly, 0)} a month after tax and National Insurance in ${year.label}. Every deduction is shown with its rate and gov.uk source.`}
 	h1={`${label} after tax${where}`}
 	subtitle={`${money(b.periods.monthly, 0)} a month in ${year.label} ${scottish ? 'under the Scottish income tax bands' : 'for England, Wales and Northern Ireland'}, before any pension or student loan. Change the tax code, pension or loan plan and the page updates.`}

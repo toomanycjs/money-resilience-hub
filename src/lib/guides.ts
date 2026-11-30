@@ -134,7 +134,7 @@ export const GUIDES: Guide[] = [
 	},
 	{
 		slug: 'why-your-payslip-differs',
-		title: 'Why your payslip differs from a take-home pay calculator',
+		title: 'Why is my pay different from the calculator? Six reasons',
 		h1: 'Why is my payslip different from the calculator?',
 		description: 'Six reasons a payslip differs from an annual take-home figure: PAYE by pay period, tax code changes, pension method, student loan plan, benefits and part years.',
 		published: PUBLISHED,
@@ -170,7 +170,7 @@ export const GUIDES: Guide[] = [
 	},
 	{
 		slug: 'pension-tax-allowance',
-		title: 'Pension Tax Allowance: who gets it and how much',
+		title: pta ? `Tax allowance for pensioners: ${money(pa, 0)} plus up to ${money(pta.maximum, 0)} off` : 'Pension Tax Allowance: who gets it and how much',
 		h1: 'What is the Pension Tax Allowance?',
 		description:
 			ptaYear && pta
@@ -312,7 +312,7 @@ export const GUIDES: Guide[] = [
 	},
 	{
 		slug: 'what-each-job-takes-home',
-		title: 'What each job takes home: UK pay by occupation, 2026',
+		title: 'Which jobs pay the most? UK take-home by occupation, 2026',
 		h1: 'What does each job actually take home?',
 		description: 'Median full-time pay by occupation group and industry from the ONS earnings survey 2026, run through the 2026/27 rules: take-home a month and effective rate.',
 		published: '2026-11-12',

@@ -7,6 +7,8 @@ import { getYear, nextYear, takeHome } from '@money-resilience-hub/rules';
 import { parseForm, renderRulesUsed, DEFAULT_FORM, type TakeHomeForm } from '@money-resilience-hub/calculators';
 import AdSlot from '../components/AdSlot.astro';
 import Faq from '../components/Faq.astro';
+import { lastmodFor } from '../lib/lastmod.mjs';
+import { longDate } from '@money-resilience-hub/calculators';
 import Related from '../components/Related.astro';
 import TakeHomeCalculator from '../components/TakeHomeCalculator.astro';
 import WhatChanges from '../components/WhatChanges.astro';
@@ -43,6 +45,7 @@ const ratesPath = `/rates/${breakdown.taxYear}/`;
 // Only the figures a take-home result is computed from: income tax, employee
 // National Insurance and student loans.
 const TOUCHES = /^(incomeTax\.(personalAllowance|taperStart|taperRate|bands)|nationalInsurance\.employee|studentLoans)/;
+const updated = lastmodFor(Astro.url.pathname, [breakdown.taxYear, ...(following ? [following.taxYear] : [])]) ?? BUILD_DATE;
 ---
 
 <Base title={title} description={description} breadcrumb={breadcrumb} faqs={faqs} extraNodes={extraNodes} taxYears={[breakdown.taxYear, ...(following ? [following.taxYear] : [])]}>
@@ -50,6 +53,7 @@ const TOUCHES = /^(incomeTax\.(personalAllowance|taperStart|taperRate|bands)|nat
 		<p class="kicker"><a href="/calculators/">Calculators</a></p>
 		<h1>{h1}</h1>
 		<p class="subtitle">{subtitle}</p>
+		<p class="small quiet">Updated <time datetime={updated}>{longDate(updated)}</time>.</p>
 	</div>
 
 	<TakeHomeCalculator form={values} lockedGross={lockedGross} lockedNation={lockedNation} expanded={expanded} />
