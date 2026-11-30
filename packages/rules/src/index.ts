@@ -2,6 +2,7 @@ export * from './types.ts';
 export { getYear, listYears, yearFor, previousYear, nextYear, today, resolve, provenanceOf, leastSettled, STATUS_ORDER } from './config.ts';
 export { round2, floorPound, ceilPound } from './rounding.ts';
 export { defaultTaxCode, normaliseTaxCode, parseTaxCode, taperAllowance } from './taxCode.ts';
+export { describeTaxCode, nationForPrefix, taxCodeCheck, TAX_CODE_TOUCHES, type TaxCodeCheckInput, type TaxCodeCheckResult, type TaxCodeMeaning } from './taxCodeCheck.ts';
 export { incomeTax, taxableIncome, bandsFor, marriageAllowanceSaving } from './incomeTax.ts';
 export { nationalInsurance, employerNationalInsurance } from './nationalInsurance.ts';
 export { studentLoan } from './studentLoan.ts';

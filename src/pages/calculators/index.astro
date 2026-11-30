@@ -1,12 +1,14 @@
 ---
 import { CURRENT_YEAR } from '../../config/site';
 import Base from '../../layouts/Base.astro';
+import { TAX_CODE_PAGES } from '../../lib/taxCodePages';
 
 const GROUPS = [
 	{
 		name: 'My pay',
 		tools: [
 			{ href: '/calculators/take-home-pay/', title: 'Take-home pay calculator', desc: 'Salary to monthly, weekly and daily take-home for England, Northern Ireland, Scotland and Wales, with every student loan plan, three pension types and your tax code.' },
+			{ href: '/calculators/tax-code-checker/', title: 'Tax code checker', desc: 'Type a tax code such as BR, 0T, K100 or an emergency code, and see what it means and what it does to take-home pay against the standard code.' },
 			{ href: '/salary/', title: 'Salary pages', desc: 'A ready-made result for each salary, with a Scottish version, the distance to each threshold and a pension scenario.' },
 			{ href: '/calculators/side-hustle-tax/', title: 'Side hustle tax calculator', desc: 'Trading income less expenses or the trading allowance, with income tax and Class 4 National Insurance, this year and under the higher allowance from April 2027.' },
 			{ href: '/calculators/pay-rise/', title: 'Pay rise calculator', desc: 'What a rise adds to take-home pay a year and a month, the share of it kept, and any threshold it crosses.' },
@@ -14,6 +16,10 @@ const GROUPS = [
 			{ href: '/calculators/hourly-to-salary/', title: 'Hourly rate to salary calculator', desc: 'An hourly rate, hours a week and weeks a year as an annual salary, with take-home pay a year, a month and a week.' },
 			{ href: '/calculators/mileage-allowance/', title: 'Mileage allowance calculator', desc: 'The approved amount for business miles by car, motorcycle or cycle, and the tax relief when an employer pays less.' },
 		],
+	},
+	{
+		name: 'Tax codes',
+		tools: TAX_CODE_PAGES.map((p) => ({ href: `/guides/${p.slug}/`, title: p.h1, desc: p.description })),
 	},
 	{
 		name: 'My family',

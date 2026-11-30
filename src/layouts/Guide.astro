@@ -10,7 +10,7 @@ import AdSlot from '../components/AdSlot.astro';
 import Related from '../components/Related.astro';
 import { AUTHOR } from '../config/site';
 import { guideBySlug } from '../lib/guides';
-import { articleNode } from '../lib/schema';
+import { articleNode, type FaqPair } from '../lib/schema';
 import Base from './Base.astro';
 
 interface Props {
@@ -24,9 +24,11 @@ interface Props {
 	alsoReads?: string[];
 	/** The least settled status among the figures on the page. */
 	status: Status;
+	/** Questions answered on the page, for FAQPage markup. Only pass ones the page shows. */
+	faqs?: FaqPair[];
 }
 
-const { slug, related, taxYears, alsoReads = [], status } = Astro.props;
+const { slug, related, taxYears, alsoReads = [], status, faqs } = Astro.props;
 const guide = guideBySlug(slug);
 if (related.length !== 3) throw new Error(`Guide ${slug}: ${related.length} related links given; a guide has three`);
 
@@ -36,7 +38,7 @@ const article = articleNode({ title: guide.title, description: guide.description
 const years = taxYears.map((y) => getYear(y));
 ---
 
-<Base title={guide.title} description={guide.description} breadcrumb={guide.h1} ogType="article" extraNodes={[article]} taxYears={[...taxYears, ...alsoReads]} noindex={!!guide.draft} ogImage={guide.draft ? new URL('/og/guides.png', Astro.site).href : undefined}>
+<Base title={guide.title} description={guide.description} breadcrumb={guide.h1} faqs={faqs} ogType="article" extraNodes={[article]} taxYears={[...taxYears, ...alsoReads]} noindex={!!guide.draft} ogImage={guide.draft ? new URL('/og/guides.png', Astro.site).href : undefined}>
 	<article class="prose guide">
 		<div class="page-head">
 			<p class="kicker"><a href="/guides/">Guides</a></p>

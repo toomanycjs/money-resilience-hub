@@ -7,6 +7,7 @@ import { bandsFor, defaultTaxCode, getYear, listYears, nextYear, pensionTaxAllow
 import { longDate, money, pct } from '@money-resilience-hub/calculators';
 import { BUILD_DATE, CURRENT_YEAR } from '../config/site';
 import plan2 from '../data/student-loan-plan2.json' with { type: 'json' };
+import { TAX_CODE_PAGES } from './taxCodePages';
 
 export interface GuideCalculator {
 	href: string;
@@ -61,7 +62,15 @@ const SIDE_HUSTLE: GuideCalculator = {
 	desc: 'Enter what the side hustle brought in, its costs and your other income, and see the tax, Class 4 and what Self Assessment asks for and when.',
 };
 
+const TAX_CODE_CHECKER: GuideCalculator = {
+	href: '/calculators/tax-code-checker/',
+	title: 'Tax code checker',
+	desc: 'Type any tax code and your pay, and see what the code means and what it does to take-home pay against the standard code.',
+};
+
 const PUBLISHED = '2026-11-09';
+/** The day the one-page-per-code guides were published. */
+const TAX_CODES_PUBLISHED = '2026-11-30';
 
 const year = CURRENT_YEAR;
 const asAt = BUILD_DATE;
@@ -328,6 +337,7 @@ export const GUIDES: Guide[] = [
 		reviewedOn: '2026-11-16',
 		calculator: TAKE_HOME,
 	},
+	...TAX_CODE_PAGES.map((p) => ({ slug: p.slug, title: p.title, h1: p.h1, description: p.description, published: TAX_CODES_PUBLISHED, reviewedOn: TAX_CODES_PUBLISHED, calculator: TAX_CODE_CHECKER })),
 ];
 
 // The build's own limits, checked here so a rules change that lengthens a

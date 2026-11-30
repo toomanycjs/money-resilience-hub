@@ -243,7 +243,7 @@ export interface BandResult {
 export interface AllowanceResult {
 	code: string;
 	normalised: string;
-	kind: 'L' | 'M' | 'N' | 'T' | 'K' | 'BR' | 'D0' | 'D1' | 'NT' | '0T';
+	kind: 'L' | 'M' | 'N' | 'T' | 'K' | 'BR' | 'D0' | 'D1' | 'D2' | 'D3' | 'NT' | '0T';
 	recognised: boolean;
 	/** Allowance before the taper. */
 	fromCode: number;

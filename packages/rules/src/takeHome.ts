@@ -113,7 +113,7 @@ export function takeHome(input: TakeHomeInput, options: { withMarginal?: boolean
 			provenance: paProv,
 			arithmetic: `A K code means untaxed income exceeds your allowance. The code number × 10 = ${money(allowance.kAddition)} is added to taxable pay. Tax is capped at half of pay.`,
 		});
-	} else if (['BR', 'D0', 'D1', 'NT', '0T'].includes(allowance.kind)) {
+	} else if (['BR', 'D0', 'D1', 'D2', 'D3', 'NT', '0T'].includes(allowance.kind)) {
 		lines.push({
 			id: 'allowance',
 			label: `Tax code ${allowance.normalised}: no personal allowance`,
@@ -145,7 +145,7 @@ export function takeHome(input: TakeHomeInput, options: { withMarginal?: boolean
 
 	// Income tax.
 	const taxable = allowance.kind === 'NT' ? 0 : taxableIncome(taxableGross, allowance);
-	const flatBand = (['BR', 'D0', 'D1'] as const).find((k) => k === allowance.kind);
+	const flatBand = (['BR', 'D0', 'D1', 'D2', 'D3'] as const).find((k) => k === allowance.kind);
 	const tax = allowance.kind === 'NT' ? { total: 0, bands: [], capped: false } : incomeTax(taxable, input.nation, year, { flatBand, extendBy, capAt: allowance.kind === 'K' ? round2(taxableGross * 0.5) : null });
 	for (const b of tax.bands) {
 		use(b.provenance);

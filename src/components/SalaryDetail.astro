@@ -4,7 +4,7 @@
 // distance to each threshold, what each of the next thousands is worth, a
 // pension scenario per scheme type and the student loan row per plan with
 // its source. Every figure comes from src/lib/salaryPage.ts.
-import { MARGINAL_STEP, NATION_LABEL, type Nation } from '@money-resilience-hub/rules';
+import { MARGINAL_STEP, NATION_LABEL, taxCodeCheck, type Nation } from '@money-resilience-hub/rules';
 import { longDate, money, pct } from '@money-resilience-hub/calculators';
 import { PENSION_SCENARIO_PERCENT, STEP, STEPS, type SalaryPageData } from '../lib/salaryPage';
 
@@ -27,6 +27,14 @@ const otherLive = scottish ? live.includes(page.amount) : scottishLive.includes(
 const otherName = scottish ? 'the rest of the UK' : 'Scotland';
 const nations = Object.keys(page.byNation) as Nation[];
 const pence = (share: number) => `${Math.round(share * 100)}p`;
+// The same pay on three other common codes, with the prefix for the nation (Scotland S, the rest no prefix).
+const prefix = scottish ? 'S' : '';
+const otherCodes = [
+	{ code: `${prefix}BR`, href: '/guides/br-tax-code/' },
+	{ code: `${prefix}0T`, href: '/guides/0t-tax-code/' },
+	{ code: `${prefix}K100`, href: '/guides/k-tax-code/' },
+].map((c) => ({ ...c, r: taxCodeCheck({ taxCode: c.code, salary: b.gross, taxYear: b.taxYear, asAt: b.asAt, compare: false }) }));
+const standardCode = otherCodes[0].r.meaning.standard;
 ---
 
 <h3>By nation</h3>
@@ -116,4 +124,8 @@ const pence = (share: number) => `${Math.round(share * 100)}p`;
 		))}
 	</tbody>
 </table>
+<h3>On a different tax code</h3>
+<p>The figures above use {standardCode}. The same {money(b.gross, 0)} on {otherCodes.map((c, i) => (
+	<Fragment>{i > 0 && (i === otherCodes.length - 1 ? ' or ' : ', ')}<a href={c.href}>{c.code}</a> leaves {money(c.r.breakdown.periods.monthly, 0)} a month</Fragment>
+))}. The <a href="/calculators/tax-code-checker/">tax code checker</a> works out any other code{scottish ? <Fragment>, and the <a href="/guides/s-tax-code/">S prefix</a> is explained on its own page</Fragment> : ''}.</p>
 <p>Each line in the breakdown above is worked out as the <a href="/calculators/take-home-pay/#how">take-home pay calculator</a> describes: the allowance from the tax code, income tax band by band on pay above it, National Insurance between the annual thresholds, and each loan plan on pay above its threshold.</p>

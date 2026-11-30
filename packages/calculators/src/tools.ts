@@ -12,6 +12,8 @@ import {
 	NATIONS,
 	savingsTax,
 	sideHustleTax,
+	taxCodeCheck,
+	TAX_CODE_TOUCHES,
 	statePensionTax,
 	LANDLORD_TOUCHES,
 	SAVINGS_TOUCHES,
@@ -48,7 +50,7 @@ import { isNation } from './schema.ts';
 export interface SimpleField {
 	id: string;
 	label: string;
-	type: 'money' | 'select' | 'date' | 'taxYear' | 'number';
+	type: 'money' | 'select' | 'date' | 'taxYear' | 'number' | 'text';
 	default: string;
 	unit?: string;
 	help?: string;
@@ -269,6 +271,17 @@ export const TOOLS: Record<string, SimpleTool> = {
 		amountHeading: 'Amount',
 		compute: (f, asAt) => maternityPay({ weeklyEarnings: parseMoney(f.weeklyEarnings, '500', 100_000), taxYear: yearOf(f), asAt }),
 	},
+	'tax-code-checker': {
+		id: 'tax-code-checker',
+		fields: [
+			{ id: 'taxCode', label: 'Tax code', type: 'text', default: '', help: 'As it appears on a payslip or in the HMRC app, for example with an S or C in front or W1, M1 or X at the end.' },
+			{ id: 'salary', label: 'Pay from this job or pension', type: 'money', unit: 'a year', default: '35000', placeholder: '35000', help: 'Before tax.' },
+			taxYearField,
+		],
+		touches: TAX_CODE_TOUCHES,
+		hasTaxYear: true,
+		compute: (f, asAt) => taxCodeCheck({ taxCode: f.taxCode ?? '', salary: parseMoney(f.salary, '35000'), taxYear: yearOf(f), asAt }),
+	},
 	'paternity-pay': {
 		id: 'paternity-pay',
 		fields: [
@@ -302,6 +315,7 @@ function clean(tool: SimpleTool, raw: Record<string, unknown>): SimpleForm | nul
 		if (f.type === 'money' && !/^[\d,.]*$/.test(v)) return null;
 		if (f.type === 'number' && !/^[\d,.]*$/.test(v)) return null;
 		if (f.type === 'select' && !f.options?.some((o) => o.value === v)) return null;
+		if (f.type === 'text' && !/^[A-Za-z0-9 /]*$/.test(v)) return null;
 		if (f.type === 'date' && v !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
 		if (f.type === 'taxYear' && v !== '' && !/^\d{4}-\d{2}$/.test(v)) return null;
 		form[f.id] = v;

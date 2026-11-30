@@ -42,6 +42,7 @@ export function getStaticPaths() {
 		{ slug: 'calculators/child-benefit-charge', title: 'High Income Child Benefit Charge calculator', tail: 'Child benefit for the year, the charge and what is kept' },
 		{ slug: 'calculators/mileage-allowance', title: 'Mileage allowance calculator', tail: 'The approved amount for business miles, and the relief when an employer pays less' },
 		{ slug: 'calculators/maternity-pay', title: 'Statutory Maternity Pay calculator', tail: 'Week by week and in total, from average weekly earnings' },
+		{ slug: 'calculators/tax-code-checker', title: 'Tax code checker', tail: 'What a tax code means and what it does to take-home pay' },
 		{ slug: 'calculators/paternity-pay', title: 'Statutory Paternity Pay calculator', tail: 'For a week and in total, with the earnings test' },
 		{ slug: 'rates/scotland-2027-28', title: 'Scottish income tax 2027/28', tail: 'Bands and rates as they are set, with sources' },
 		{ slug: 'salary', title: 'Salary after tax', tail: 'One page per salary, with a Scottish version of each' },

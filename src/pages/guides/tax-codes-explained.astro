@@ -5,6 +5,7 @@ import { BUILD_DATE, CURRENT_YEAR } from '../../config/site';
 import Guide from '../../layouts/Guide.astro';
 import { guideLink } from '../../lib/guides';
 import { liveAmounts } from '../../lib/pages';
+import { TAX_CODE_PAGES } from '../../lib/taxCodePages';
 
 const year = getYear(CURRENT_YEAR.taxYear);
 const asAt = BUILD_DATE;
@@ -79,6 +80,12 @@ const sources = [
 		</div>
 		<p>BR and 0T give the same tax here because all of this salary sits inside the basic rate band; they part once pay passes {money(basic.upTo ?? 0, 0)}. National Insurance is {money(standard.nationalInsurance.total, 0)} in every row, because a tax code only changes income tax.{salaryPage && <Fragment> The full ledger for the first row is on the <a href={salaryPage}>{money(salary, 0)} salary page</a>.</Fragment>}</p>
 	</Fragment>
+
+	<h2>One page for each code</h2>
+	<p>Each page shows the code against {std} at five salaries and answers the questions people ask about it. To try any code against your own pay, use the <a href="/calculators/tax-code-checker/">tax code checker</a>.</p>
+	<ul>
+		{TAX_CODE_PAGES.map((p) => <li><a href={`/guides/${p.slug}/`}>{p.h1}</a></li>)}
+	</ul>
 
 	<h2>What the letters mean</h2>
 	<dl>
