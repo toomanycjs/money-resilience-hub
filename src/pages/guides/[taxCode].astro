@@ -1,0 +1,74 @@
+---
+// One page per commonly searched tax code. The words and figures come from
+// src/lib/taxCodePages.ts, which runs every figure through the rules.
+import { money } from '@money-resilience-hub/calculators';
+import { CURRENT_YEAR } from '../../config/site';
+import Faq from '../../components/Faq.astro';
+import Guide from '../../layouts/Guide.astro';
+import { guideLink } from '../../lib/guides';
+import { TAX_CODE_PAGES, taxCodePage, type TaxCodePage } from '../../lib/taxCodePages';
+
+export function getStaticPaths() {
+	return TAX_CODE_PAGES.map((p) => ({ params: { taxCode: p.slug } }));
+}
+
+const page: TaxCodePage = taxCodePage(Astro.params.taxCode as string);
+const year = CURRENT_YEAR;
+const signed = (n: number) => (Math.abs(n) < 0.005 ? money(0, 0) : `${n > 0 ? '+' : ''}${money(n, 0)}`);
+const related = [
+	guideLink('tax-codes-explained', 'Every letter and number in a tax code on one page, with the codes side by side.'),
+	...page.siblings.map((s) => guideLink(s)),
+];
+---
+
+<Guide slug={page.slug} taxYears={[year.taxYear]} status={page.status} related={related} faqs={page.faqs}>
+	<Fragment slot="answer">
+		<p>{page.answer}</p>
+		<p><a href={page.checkerHref}>Check {page.code} against your own pay</a></p>
+	</Fragment>
+
+	<Fragment slot="first">
+		<h2>What {page.code} does to take-home pay</h2>
+		<p>Take-home a month on {page.code} and on {page.compareLabel} in {year.label}, for a full year with no pension or student loan.</p>
+		<div class="table-wrap">
+			<table>
+				<caption>{page.code} against {page.compareCode}, take-home a month</caption>
+				<thead>
+					<tr>
+						<th scope="col">Pay a year</th>
+						<th scope="col" class="num">On {page.code}</th>
+						<th scope="col" class="num">On {page.compareCode}</th>
+						<th scope="col" class="num">Change</th>
+						<th scope="col" class="num">Tax a year on {page.code}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{page.rows.map((r) => (
+						<tr>
+							<th scope="row">{r.salaryPage ? <a href={r.salaryPage}>{money(r.salary, 0)}</a> : money(r.salary, 0)}</th>
+							<td class="num">{money(r.code.breakdown.periods.monthly, 0)}</td>
+							<td class="num">{money(r.code.standardBreakdown.periods.monthly, 0)}</td>
+							<td class="num">{signed(r.code.facts.differenceMonth as number)}</td>
+							<td class="num">{money(r.code.breakdown.incomeTax.total, 0)}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+		<p>{page.tableNote} The full working for any salary is in the <a href="/calculators/tax-code-checker/">tax code checker</a>.</p>
+	</Fragment>
+
+	{page.sections.map((s) => (
+		<>
+			<h2>{s.h2}</h2>
+			{s.paras.map((p) => <p>{p}</p>)}
+		</>
+	))}
+
+	<h2>Questions people ask</h2>
+	<Faq faqs={page.faqs} />
+
+	<Fragment slot="sources">
+		{page.sources.map((s) => <li><a href={s.href} rel="noopener">{s.title}</a></li>)}
+	</Fragment>
+</Guide>

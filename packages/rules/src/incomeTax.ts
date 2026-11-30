@@ -25,16 +25,17 @@ export function bandsFor(year: YearConfig, nation: Nation, extendBy = 0): Band[]
 /**
  * Tax on `taxable` (already net of the allowance, rounded down to a pound).
  * BR, D0 and D1 codes charge everything at one band's rate: basic, higher
- * and additional, or in Scotland (SBR, SD0, SD1) basic, intermediate and higher.
+ * and additional, or in Scotland (SBR, SD0, SD1, SD2, SD3) basic, intermediate,
+ * higher, advanced and top.
  */
-export function incomeTax(taxable: number, nation: Nation, year: YearConfig, options: { flatBand?: 'BR' | 'D0' | 'D1'; extendBy?: number; capAt?: number | null } = {}): IncomeTaxResult {
+export function incomeTax(taxable: number, nation: Nation, year: YearConfig, options: { flatBand?: 'BR' | 'D0' | 'D1' | 'D2' | 'D3'; extendBy?: number; capAt?: number | null } = {}): IncomeTaxResult {
 	const bands = bandsFor(year, nation, options.extendBy ?? 0);
 	const income = Math.max(0, floorPound(taxable));
 	const results: BandResult[] = [];
 
 	if (options.flatBand) {
-		const index = { BR: 0, D0: 1, D1: 2 }[options.flatBand];
-		const named = nation === 'scotland' ? { BR: 'Basic rate', D0: 'Intermediate rate', D1: 'Higher rate' } : { BR: 'Basic rate', D0: 'Higher rate', D1: 'Additional rate' };
+		const index = { BR: 0, D0: 1, D1: 2, D2: 3, D3: 4 }[options.flatBand];
+		const named: Record<string, string> = nation === 'scotland' ? { BR: 'Basic rate', D0: 'Intermediate rate', D1: 'Higher rate', D2: 'Advanced rate', D3: 'Top rate' } : { BR: 'Basic rate', D0: 'Higher rate', D1: 'Additional rate' };
 		const band = bands.find((b) => b.name === named[options.flatBand!]) ?? bands[Math.min(index, bands.length - 1)];
 		const tax = round2(income * (band.rate as number));
 		results.push({ name: band.name, rate: band.rate as number, from: 0, to: null, slice: income, tax, provenance: provenanceOf(band) });

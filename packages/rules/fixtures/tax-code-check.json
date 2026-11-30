@@ -1,0 +1,42 @@
+[
+  {
+    "id": "tax-code-check-br",
+    "title": "Tax code BR on £35,000: all pay at the basic rate with no allowance, against 1257L",
+    "fn": "taxCodeCheck",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/tax-codes/what-your-tax-code-means", "https://www.gov.uk/income-tax-rates", "https://www.gov.uk/national-insurance/how-much-you-pay"],
+    "input": { "taxCode": "BR", "salary": 35000 },
+    "expected": { "kind": "BR", "nation": "england-ni", "allowance": 0, "incomeTax": 7000, "nationalInsurance": 1794.4, "takeHome": 26205.6, "standardCode": "1257L", "standardTakeHome": 28719.6, "difference": -2514 },
+    "working": "BR: 35,000 x 20% = 7,000. NI: (35,000 - 12,570) = 22,430 x 8% = 1,794.40. Take-home 26,205.60. On 1257L: (35,000 - 12,570) = 22,430 x 20% = 4,486 tax, take-home 28,719.60. Difference -2,514."
+  },
+  {
+    "id": "tax-code-check-sd2",
+    "title": "Tax code SD2 on £35,000: all pay at the Scottish advanced rate, the S prefix choosing the Scottish rates",
+    "fn": "taxCodeCheck",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/tax-codes/what-your-tax-code-means", "https://www.gov.uk/scottish-income-tax"],
+    "input": { "taxCode": "SD2", "salary": 35000 },
+    "expected": { "kind": "D2", "nation": "scotland", "allowance": 0, "incomeTax": 15750, "standardCode": "S1257L" },
+    "working": "SD2: all pay at the Scottish advanced rate of 45%: 35,000 x 45% = 15,750."
+  },
+  {
+    "id": "tax-code-check-emergency",
+    "title": "Tax code 1257L M1 on £35,000: the emergency ending does not change the annual figure for a steady salary",
+    "fn": "taxCodeCheck",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/tax-codes/emergency-tax-codes"],
+    "input": { "taxCode": "1257L M1", "salary": 35000 },
+    "expected": { "kind": "L", "normalised": "1257L", "allowance": 12570, "incomeTax": 4486, "difference": 0 },
+    "working": "M1 means tax on each month alone; a steady salary gives the same annual total: (35,000 - 12,570) x 20% = 4,486."
+  },
+  {
+    "id": "tax-code-check-d2-without-prefix",
+    "title": "D2 without the S prefix is not a code, so the standard code is used",
+    "fn": "taxCodeCheck",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/tax-codes/what-your-tax-code-means"],
+    "input": { "taxCode": "D2", "salary": 35000 },
+    "expected": { "recognised": "no", "allowance": 12570, "difference": 0 },
+    "working": "gov.uk lists D0 and D1 for the rest of the UK; D2 and D3 appear only as Scottish codes."
+  }
+]

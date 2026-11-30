@@ -1,0 +1,71 @@
+---
+import { defaultTaxCode, describeTaxCode, getYear, resolve } from '@money-resilience-hub/rules';
+import { money } from '@money-resilience-hub/calculators';
+import { BUILD_DATE, CURRENT_YEAR } from '../../config/site';
+import SimpleCalculator from '../../layouts/SimpleCalculator.astro';
+import { TAX_CODE_PAGES } from '../../lib/taxCodePages';
+
+const year = getYear(CURRENT_YEAR.taxYear);
+const asAt = BUILD_DATE;
+const std = defaultTaxCode(year, asAt);
+const pa = resolve(year.incomeTax.personalAllowance, 'incomeTax.personalAllowance', asAt).value;
+const salary = 30000;
+const k = describeTaxCode('K100', year, asAt);
+
+const faqs = [
+	{
+		q: 'What is the standard tax code?',
+		a: `${std} in ${year.label}. The number is the personal allowance of ${money(pa, 0)} with its last digit dropped, and L means the standard allowance. Scottish taxpayers have S${std} and Welsh taxpayers C${std}.`,
+	},
+	{
+		q: 'Where do I find my tax code?',
+		a: 'On a payslip, in the HMRC app, through the online tax code check on gov.uk, or on a tax code notice from HMRC. There is one code for each job or pension.',
+	},
+	{
+		q: 'How does the checker read a K code?',
+		a: `Ten times the number is added to taxable pay, so K100 adds ${money(k.kAddition, 0)}. Tax is then capped at half of the pay, as gov.uk says an employer cannot take more than that under a K code.`,
+	},
+	{
+		q: 'Why is the result the same with and without M1 or W1?',
+		a: 'The checker works out a full year for a steady salary. An emergency ending changes how tax is spread across payslips, so it shows when pay changes or a job starts part way through the year, not in an annual total for steady pay.',
+	},
+];
+---
+
+<SimpleCalculator
+	tool="tax-code-checker"
+	title={`Tax code checker ${year.label}: what your code means`}
+	description={`Type a tax code such as ${std}, BR, 0T, K100 or ${std} M1 and see what it means and what it does to take-home pay against ${std} in ${year.label}.`}
+	h1="Tax code checker"
+	subtitle={`Tax year ${year.label}. Type a code as it appears on a payslip and the pay from that job or pension. The S or C at the start decides whether the Scottish or Welsh rates are used.`}
+	breadcrumb="Tax code checker"
+	form={{ taxCode: std, salary: String(salary) }}
+	formLabel="Your tax code and pay"
+	faqs={faqs}
+	limits="It works out a full tax year for a steady salary from one job or pension, with no pension contributions or student loan. It does not work out tax payslip by payslip, so it cannot show the effect of an emergency code part way through a year. It does not say whether a code is right; HMRC sets codes."
+	related={[
+		{ title: 'What does my tax code mean?', href: '/guides/tax-codes-explained/', desc: 'Every letter and number in a tax code on one page.' },
+		{ title: 'Take-home pay calculator', href: '/calculators/take-home-pay/', desc: 'The same tax code with a pension and student loan plan added.' },
+		{ title: 'Why is my payslip different from the calculator?', href: '/guides/why-your-payslip-differs/', desc: 'Tax code changes are one of six reasons.' },
+	]}
+>
+	<Fragment slot="how">
+		<ol>
+			<li><strong>Read the code.</strong> An S or C at the start picks the Scottish or Welsh rates. A W1, M1 or X at the end marks an emergency code and is set aside for the annual figure.</li>
+			<li><strong>The allowance.</strong> For L, M, N and T codes the number times ten is tax-free pay, reduced above the income limit. 0T, BR, D codes and NT give none. A K code adds ten times its number to taxable pay.</li>
+			<li><strong>Income tax.</strong> BR and the D codes charge every pound at one rate. NT charges nothing. Every other code goes through the year's bands.</li>
+			<li><strong>The comparison.</strong> The same pay on the standard code {std}, with the same prefix, so the difference is what the code changes.</li>
+		</ol>
+		<p>National Insurance is worked out on pay, so it is the same on every code. The rounding conventions are in the <a href="/methodology/">methodology</a>.</p>
+
+		<h3>Common codes, one page each</h3>
+		<ul class="link-list">
+			{TAX_CODE_PAGES.map((p) => (
+				<li>
+					<a href={`/guides/${p.slug}/`}>{p.h1}</a>
+					<span class="desc">{p.code} on {money(salary, 0)}: {money(p.rows.find((r) => r.salary === salary)?.code.breakdown.periods.monthly ?? 0, 0)} a month, against {money(p.rows.find((r) => r.salary === salary)?.code.standardBreakdown.periods.monthly ?? 0, 0)} on {p.compareLabel}.</span>
+				</li>
+			))}
+		</ul>
+	</Fragment>
+</SimpleCalculator>

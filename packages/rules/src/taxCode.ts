@@ -1,4 +1,5 @@
 // Tax codes: L, M, N, T, K, BR, D0, D1, NT and 0T, with S and C prefixes
+// (and the Scottish SD2 and SD3)
 // and the W1, M1 and X suffixes stripped. Unknown codes fall back to the
 // year's standard code with a visible note.
 
@@ -42,9 +43,10 @@ export function parseTaxCode(raw: string | undefined, year: YearConfig, nation: 
 
 	const base = { code: raw ?? fallback, normalised: (prefix ?? '') + code, recognised: true, taperedBy: 0, kAddition: 0, notes };
 
-	const flat = code.match(/^(BR|D0|D1|NT|0T)$/);
+	// D2 and D3 exist only with the S prefix: the Scottish advanced and top rates.
+	const flat = code.match(prefix === 'S' ? /^(BR|D0|D1|D2|D3|NT|0T)$/ : /^(BR|D0|D1|NT|0T)$/);
 	if (flat) {
-		const kind = flat[1] as 'BR' | 'D0' | 'D1' | 'NT' | '0T';
+		const kind = flat[1] as 'BR' | 'D0' | 'D1' | 'D2' | 'D3' | 'NT' | '0T';
 		return { ...base, kind, fromCode: 0, allowance: 0 };
 	}
 	const k = code.match(/^K(\d{1,5})$/);
