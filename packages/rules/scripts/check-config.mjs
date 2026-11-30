@@ -74,6 +74,15 @@ export function checkConfigs() {
 		}
 		walk(cfg, '', file);
 	}
+	// Data files that are a single rules value with its own source, such as who is on which student loan plan.
+	const DATA = join(ROOT, 'data');
+	if (existsSync(DATA)) {
+		for (const file of readdirSync(DATA).filter((f) => f.endsWith('.json'))) {
+			const leaf = JSON.parse(readFileSync(join(DATA, file), 'utf8'));
+			if (!isLeaf(leaf)) errors.push(`data/${file}: not a rules value with value, source, verified, status and archived`);
+			else checkLeaf(leaf, '', `data/${file}`);
+		}
+	}
 	return { errors, warnings };
 }
 

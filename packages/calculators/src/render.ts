@@ -65,7 +65,7 @@ function lineRow(l: LedgerLine, i: number, expanded: boolean): string {
 	const cls = l.sign === -1 ? 'deduction' : l.kind === 'total' ? 'total' : l.kind === 'allowance' || l.kind === 'info' ? 'info' : 'income';
 	const rate = l.rate != null ? pct(l.rate) : '';
 	const slice = l.slice != null ? money(l.slice) : '';
-	const amount = l.kind === 'allowance' && l.sign === 0 ? money(l.amount) : `${sign}${money(l.amount)}`;
+	const amount = l.text !== undefined ? esc(l.text) : l.kind === 'allowance' && l.sign === 0 ? money(l.amount) : `${sign}${money(l.amount)}`;
 	const src = l.provenance?.source ? `<a class="source-chip" href="${esc(l.provenance.source)}" rel="noopener">gov.uk</a>` : '';
 	const id = `arith-${i}`;
 	return `
@@ -157,16 +157,17 @@ export function renderSimpleFigure(r: SimpleResult): string {
 	const figures = r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${f.rate ? pct(f.amount) : money(f.amount, f.pence ? 2 : 0)}</dd></div>`).join('');
 	return `
 <p class="figure-label">${esc(r.headline.label)}</p>
-<p class="figure"><span class="figure-amount">${money(r.headline.amount, 0)}</span><span class="figure-period">${esc(r.headline.unit)}</span></p>
-<dl class="figure-periods">${figures}</dl>
+<p class="figure"><span class="figure-amount">${r.headline.text !== undefined ? esc(r.headline.text) : money(r.headline.amount, 0)}</span>${r.headline.unit ? `<span class="figure-period">${esc(r.headline.unit)}</span>` : ''}</p>
+${figures ? `<dl class="figure-periods">${figures}</dl>` : ''}
 <p class="figure-rates">${esc(r.note)}</p>`;
 }
 
 /** Plain text of a simple result, for the copy action. */
 export function simpleToText(r: SimpleResult, siteUrl: string, path: string): string {
-	const lines = [`${r.headline.label}: ${money(r.headline.amount)} ${r.headline.unit} in ${r.label}`, r.note, ''];
+	const head = r.headline.text !== undefined ? r.headline.text : `${money(r.headline.amount)} ${r.headline.unit}`;
+	const lines = [`${r.headline.label}: ${head} in ${r.label}`, r.note, ''];
 	for (const l of r.lines) {
-		const amount = `${l.sign === -1 ? '-' : ''}${money(l.amount)}`;
+		const amount = l.text !== undefined ? l.text : `${l.sign === -1 ? '-' : ''}${money(l.amount)}`;
 		lines.push(`${l.label}${l.rate != null ? ` at ${pct(l.rate)}` : ''}${l.slice != null ? ` on ${money(l.slice)}` : ''}: ${amount}`);
 	}
 	if (r.comparison) lines.push('', r.comparison.sentence);

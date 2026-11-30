@@ -1,5 +1,5 @@
 ---
-import { getYear, leastSettled, nextYear, resolve, takeHome, PLANS, PLAN_LABEL, RulesUnavailableError, STATUS_LABEL, type Plan } from '@money-resilience-hub/rules';
+import { getYear, leastSettled, nextYear, resolve, studentLoanStartPeriods, takeHome, PLANS, PLAN_LABEL, RulesUnavailableError, STATUS_LABEL, STUDENT_LOAN_PLAN_RULES, type Plan } from '@money-resilience-hub/rules';
 import { longDate, money, pct } from '@money-resilience-hub/calculators';
 import { BUILD_DATE, CURRENT_YEAR } from '../../config/site';
 import Guide from '../../layouts/Guide.astro';
@@ -42,13 +42,14 @@ const rows = [
 	{ label: `${PLAN_LABEL.plan2} with a postgraduate loan`, amounts: salaries.map((s) => repay(s, ['plan2', 'postgraduate'])) },
 ];
 
-// Who is on which plan. Read on the gov.uk page named in `source` on the date in `read`.
+// Who is on which plan: the dates come from the rules data file, read on the gov.uk page it cites.
+const [, middle, latest] = studentLoanStartPeriods();
 const WHO = {
-	source: 'https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on',
-	read: guide.reviewedOn,
-	plan5From: '2023-08-01',
-	plan2From: '2012-09-01',
-	plan2To: '2023-07-31',
+	source: STUDENT_LOAN_PLAN_RULES.source,
+	read: STUDENT_LOAN_PLAN_RULES.verified,
+	plan5From: latest.from!,
+	plan2From: middle.from!,
+	plan2To: middle.to!,
 };
 const who = [
 	{ body: 'Student Finance England', when: `Course started on or after ${longDate(WHO.plan5From)}`, plan: `${PLAN_LABEL.plan5} for an undergraduate course, a PGCE, an Advanced Learner Loan or the Lifelong Learning Entitlement. ${PLAN_LABEL.plan2} for a Higher Education Short Course Loan.` },
@@ -74,9 +75,9 @@ const sources = [
 	alsoReads={following ? [following.taxYear] : []}
 	status={status}
 	related={[
+		{ title: 'Which student loan plan am I on?', href: '/calculators/student-loan-plan/', desc: 'Three questions matched to the plan gov.uk lists, with its threshold and rate.' },
+		{ title: 'Student loan repayment calculator', href: '/calculators/student-loan-repayment/', desc: 'What a plan repays in a year and a month on your pay.' },
 		guideLink('why-your-payslip-differs', 'The loan plan on the payroll is one of six reasons a payslip moves.'),
-		{ title: `What ${money(live.includes(salaries[0]) ? salaries[0] : live[0], 0)} looks like after tax`, href: `/salary/${live.includes(salaries[0]) ? salaries[0] : live[0]}/`, desc: 'A worked salary page with the student loan row for every plan.' },
-		{ title: `Rates and allowances for ${year.label}`, href: `/rates/${year.taxYear}/`, desc: 'Every threshold on this page with its source and the date it was checked.' },
 	]}
 >
 	<Fragment slot="answer">
@@ -96,7 +97,7 @@ const sources = [
 				</tbody>
 			</table>
 		</div>
-		<p>Someone with more than one loan can be on more than one plan. The plan is shown in the online repayment account, where an active plan type letter can be downloaded and compared with the plan an employer is using. gov.uk says a refund is available if too much was repaid because the payroll had the wrong plan.</p>
+		<p>The <a href="/calculators/student-loan-plan/">student loan plan checker</a> asks the same three questions and gives the plan with its threshold and rate. Someone with more than one loan can be on more than one plan. The plan is shown in the online repayment account, where an active plan type letter can be downloaded and compared with the plan an employer is using. gov.uk says a refund is available if too much was repaid because the payroll had the wrong plan.</p>
 	</Fragment>
 
 	<h2>Thresholds and rates for {year.label}</h2>
@@ -126,7 +127,7 @@ const sources = [
 			</tbody>
 		</table>
 	</div>
-	<p>A salary under a plan's threshold repays nothing on that plan, though interest is still added to the balance.</p>
+	<p>A salary under a plan's threshold repays nothing on that plan, though interest is still added to the balance. The <a href="/calculators/student-loan-repayment/">student loan repayment calculator</a> works this out for any salary, a year and a month at a time.</p>
 
 	<h2>More than one plan</h2>
 	<ul>

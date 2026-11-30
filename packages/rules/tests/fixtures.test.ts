@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { getYear, incomeTax, landlordTax, lifetimeIsaPenalty, marriageAllowanceSaving, pensionTaxAllowance, savingsTax, sideHustleTax, statePensionTax, takeHome, type Nation, type Plan, type SimpleResult } from '../src/index';
 import { bonusTax, childBenefitCharge, hourlyToSalary, maternityPay, mileageAllowance, paternityPay, payRise, pensionContributions } from '../src/index';
 import { lifetimeInterestRate, studentLoanLifetime, type LifetimeInput } from '../src/index';
+import { studentLoanPlan, studentLoanRepayment } from '../src/index';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures');
 
@@ -39,6 +40,8 @@ const SIMPLE: Record<string, (input: Record<string, unknown>, taxYear: string, a
 	mileageAllowance: (i, taxYear, asAt) => mileageAllowance({ ...(i as unknown as Parameters<typeof mileageAllowance>[0]), taxYear, asAt }),
 	maternityPay: (i, taxYear, asAt) => maternityPay({ ...(i as unknown as Parameters<typeof maternityPay>[0]), taxYear, asAt }),
 	paternityPay: (i, taxYear, asAt) => paternityPay({ ...(i as unknown as Parameters<typeof paternityPay>[0]), taxYear, asAt }),
+	studentLoanPlan: (i, taxYear, asAt) => studentLoanPlan({ ...(i as unknown as Parameters<typeof studentLoanPlan>[0]), taxYear, asAt }),
+	studentLoanRepayment: (i, taxYear, asAt) => studentLoanRepayment({ ...(i as unknown as Parameters<typeof studentLoanRepayment>[0]), taxYear, asAt }),
 };
 
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json'));

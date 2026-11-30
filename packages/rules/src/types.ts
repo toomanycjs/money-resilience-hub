@@ -179,7 +179,8 @@ export interface SimpleResult {
 	label: string;
 	nation: Nation;
 	asAt: string;
-	headline: { label: string; amount: number; unit: string };
+	/** `text`, when given, is shown in place of the amount: a plan name rather than a sum. */
+	headline: { label: string; amount: number; unit: string; text?: string };
 	figures: SimpleFigure[];
 	/** One sentence under the figure on the rule that decided the result. */
 	note: string;
@@ -228,6 +229,8 @@ export interface LedgerLine {
 	provenance: Provenance | null;
 	arithmetic: string;
 	note?: string;
+	/** Shown in the amount column in place of money, for a line whose result is a word. */
+	text?: string;
 }
 
 export interface BandResult {

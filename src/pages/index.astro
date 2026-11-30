@@ -11,6 +11,19 @@ const live = liveAmounts('salary');
 const defaultBreakdown = takeHome(parseForm({ ...DEFAULT_FORM, taxYear: CURRENT_YEAR.taxYear }, BUILD_DATE));
 const pick = (n: number) => (live.includes(n) ? n : live[0]);
 
+// The tools and guides most searched for, linked from the home page so they sit one click from it.
+const popular = [
+	{ title: 'Which student loan plan am I on?', href: '/calculators/student-loan-plan/', desc: 'Three questions from the gov.uk rules, with the plan threshold and rate.' },
+	{ title: 'Student loan repayment calculator', href: '/calculators/student-loan-repayment/', desc: 'What each plan repays a year and a month.' },
+	{ title: guideBySlug('which-student-loan-plan').h1, href: '/guides/which-student-loan-plan/', desc: 'Who is on each plan, with its threshold and rate.' },
+	{ title: 'Savings interest tax calculator', href: '/calculators/savings-tax/', desc: 'How much interest is tax free, and what the rest costs.' },
+	{ title: 'State Pension tax calculator', href: '/calculators/state-pension-tax/', desc: 'Tax on pension income, with the Pension Tax Allowance.' },
+	{ title: guideBySlug('tax-codes-explained').h1, href: '/guides/tax-codes-explained/', desc: 'What the letters and numbers in a tax code do.' },
+	{ title: 'Pension contribution calculator', href: '/calculators/pension-contributions/', desc: 'Relief at source, net pay and salary sacrifice side by side.' },
+	{ title: 'Pay rise calculator', href: '/calculators/pay-rise/', desc: 'What a rise adds to take-home pay.' },
+	{ title: 'Every calculator', href: '/calculators/' },
+];
+
 // Hand-edited each month: the questions people are asking.
 const asking = [
 	{ title: `What is ${money(pick(30000), 0)} after tax?`, href: `/salary/${pick(30000)}/` },
@@ -43,6 +56,13 @@ const asking = [
 	<section class="rules-used" data-rules-used aria-labelledby="rules-heading" style="margin-top:1.5rem">
 		<h2 id="rules-heading">Rules used</h2>
 		<div data-rules-used-body set:html={renderRulesUsed(defaultBreakdown, { ratesPath: `/rates/${defaultBreakdown.taxYear}/` })} />
+	</section>
+
+	<section class="calc-section" aria-labelledby="popular-heading">
+		<h2 id="popular-heading">Popular tools</h2>
+		<ul class="link-list">
+			{popular.map((t) => <li><a href={t.href}>{t.title}</a>{t.desc && <span class="desc">{t.desc}</span>}</li>)}
+		</ul>
 	</section>
 
 	<section class="calc-section" aria-labelledby="asking-heading">
