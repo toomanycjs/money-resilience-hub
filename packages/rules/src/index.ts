@@ -28,3 +28,4 @@ export { financeCostReliefRate } from './landlordTax.ts';
 export { selfAssessmentPayments, dayMonthAfter, type SelfAssessmentPayments } from './sideHustleTax.ts';
 export { makingTaxDigitalCheck, withInformationSources, type MtdCheck, type MtdPosition } from './makingTaxDigital.ts';
 export { studentLoanLifetime, lifetimeInterestRate, breakEvenSalary, taxYearAfter, type InterestRule, type LifetimeInput, type LifetimeResult, type LifetimeYear } from './studentLoanLifetime.ts';
+export { studentLoanPlan, studentLoanPlanFor, studentLoanRepayment, studentLoanStartPeriods, STUDENT_FINANCE_BODIES, STUDENT_LOAN_COURSES, STUDENT_LOAN_PLAN_RULES, STUDENT_LOAN_TOUCHES, type PlanMatch, type StartPeriod, type StudentFinanceBody, type StudentLoanCourse, type StudentLoanPlanInput, type StudentLoanRepaymentInput } from './studentLoanTools.ts';

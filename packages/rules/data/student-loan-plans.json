@@ -1,0 +1,37 @@
+{
+  "value": {
+    "title": "Which repayment plan you're on",
+    "bodies": [
+      { "id": "sfe", "label": "Student Finance England" },
+      { "id": "sfw", "label": "Student Finance Wales" },
+      { "id": "saas", "label": "Student Awards Agency Scotland" },
+      { "id": "sfni", "label": "Student Finance Northern Ireland" }
+    ],
+    "courses": [
+      { "id": "undergraduate", "label": "An undergraduate course" },
+      { "id": "pgce", "label": "A Postgraduate Certificate of Education (PGCE)" },
+      { "id": "postgraduate", "label": "A postgraduate master's or doctoral course" },
+      { "id": "advanced-learner", "label": "An Advanced Learner Loan" },
+      { "id": "short-course", "label": "A Higher Education Short Course Loan" },
+      { "id": "lifelong-learning", "label": "Student finance through the Lifelong Learning Entitlement" }
+    ],
+    "rules": [
+      { "body": "sfe", "from": "2023-08-01", "to": null, "courses": ["undergraduate", "pgce", "advanced-learner", "lifelong-learning"], "plan": "plan5" },
+      { "body": "sfe", "from": "2023-08-01", "to": null, "courses": ["postgraduate"], "plan": "postgraduate" },
+      { "body": "sfe", "from": "2023-08-01", "to": null, "courses": ["short-course"], "plan": "plan2" },
+      { "body": "sfe", "from": "2012-09-01", "to": "2023-07-31", "courses": ["undergraduate", "pgce", "advanced-learner", "short-course"], "plan": "plan2" },
+      { "body": "sfe", "from": "2012-09-01", "to": "2023-07-31", "courses": ["postgraduate"], "plan": "postgraduate" },
+      { "body": "sfe", "from": null, "to": "2012-08-31", "courses": null, "plan": "plan1" },
+      { "body": "sfw", "from": "2012-09-01", "to": null, "courses": ["undergraduate", "pgce"], "plan": "plan2" },
+      { "body": "sfw", "from": "2012-09-01", "to": null, "courses": ["postgraduate"], "plan": "postgraduate" },
+      { "body": "sfw", "from": null, "to": "2012-08-31", "courses": null, "plan": "plan1" },
+      { "body": "saas", "from": null, "to": null, "courses": ["undergraduate", "pgce", "postgraduate"], "plan": "plan4" },
+      { "body": "sfni", "from": null, "to": null, "courses": ["undergraduate", "pgce", "postgraduate"], "plan": "plan1" }
+    ]
+  },
+  "source": "https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on",
+  "verified": "2026-11-30",
+  "status": "in-force",
+  "archived": "archive/2026-11-30/www-gov-uk-repaying-your-student-loan-which-repayment-plan-you-are-on.html",
+  "note": "Read from the gov.uk guide on 30 November 2026. A rule with no start date covers every course that started before its end date; a rule with no course list covers every course with that body in that period. Student Awards Agency Scotland and Student Finance Northern Ireland apply to undergraduate and postgraduate courses whatever the start date; a PGCE is counted there as a postgraduate course."
+}

@@ -1,0 +1,76 @@
+---
+import { getYear, nextYear, resolve, studentLoanStartPeriods, PLANS, PLAN_LABEL, RulesUnavailableError, STATUS_LABEL, STUDENT_FINANCE_BODIES, STUDENT_LOAN_PLAN_RULES } from '@money-resilience-hub/rules';
+import { longDate, money, pct } from '@money-resilience-hub/calculators';
+import { BUILD_DATE, CURRENT_YEAR } from '../../config/site';
+import SimpleCalculator from '../../layouts/SimpleCalculator.astro';
+import { guideLink } from '../../lib/guides';
+
+const year = getYear(CURRENT_YEAR.taxYear);
+const next = nextYear(year.taxYear);
+const asAt = BUILD_DATE;
+const [, middle, latest] = studentLoanStartPeriods();
+const body = (id: string) => STUDENT_FINANCE_BODIES.find((b) => b.id === id)!.label;
+const threshold = (plan: (typeof PLANS)[number]) => money(resolve(year.studentLoans[plan].threshold, `studentLoans.${plan}.threshold`, asAt).value, 0);
+const rate = (plan: (typeof PLANS)[number]) => pct(resolve(year.studentLoans[plan].rate, `studentLoans.${plan}.rate`, asAt).value);
+const nextThresholds = next
+	? PLANS.map((plan) => {
+			const leaf = next.studentLoans[plan].threshold;
+			try {
+				return `${PLAN_LABEL[plan]} ${money(resolve(leaf, `studentLoans.${plan}.threshold`, next.starts).value, 0)} (${STATUS_LABEL[leaf.status].toLowerCase()})`;
+			} catch (e) {
+				if (!(e instanceof RulesUnavailableError)) throw e;
+				return `${PLAN_LABEL[plan]} ${STATUS_LABEL.unset.toLowerCase()}`;
+			}
+		}).join(', ')
+	: '';
+
+const faqs = [
+	{
+		q: 'What student loan plan am I on if I started university after August 2023 in England?',
+		a: `With ${body('sfe')}, an undergraduate course, a PGCE, an Advanced Learner Loan or the Lifelong Learning Entitlement that started on or after ${longDate(latest.from!)} is ${PLAN_LABEL.plan5}. In ${year.label} it repays ${rate('plan5')} of income above ${threshold('plan5')} a year.`,
+	},
+	{
+		q: `What plan is a course that started between ${longDate(middle.from!)} and ${longDate(middle.to!)}?`,
+		a: `${PLAN_LABEL.plan2} for an undergraduate course or a PGCE with ${body('sfe')} or ${body('sfw')}, and the Postgraduate Loan for a master's or doctoral course. ${PLAN_LABEL.plan2} repays ${rate('plan2')} of income above ${threshold('plan2')} a year in ${year.label}.`,
+	},
+	{
+		q: 'Which plan is a Scottish or Northern Irish student loan?',
+		a: `${body('saas')} loans are ${PLAN_LABEL.plan4}, with a threshold of ${threshold('plan4')} in ${year.label}. ${body('sfni')} loans are ${PLAN_LABEL.plan1}, with a threshold of ${threshold('plan1')}. The start date makes no difference to either.`,
+	},
+	{
+		q: 'Can I choose or change my repayment plan?',
+		a: 'No. The plan is set by the body you applied to, when the course started and what it was for. Someone with more than one loan can be on more than one plan. The online repayment account shows the plan, and the active plan type letter there can be compared with the plan on a payslip.',
+	},
+	{
+		q: next ? `What are the thresholds for ${next.label}?` : 'What are next year\'s thresholds?',
+		a: next ? `As recorded so far: ${nextThresholds}. A threshold that is not set yet is shown as soon as it is published on gov.uk.` : 'No later tax year is recorded yet.',
+	},
+];
+---
+
+<SimpleCalculator
+	tool="student-loan-plan"
+	title={`Which student loan plan am I on? Plan checker ${year.label}`}
+	description={`Answer three questions to find your student loan repayment plan from the gov.uk rules, with the plan's threshold and rate for ${year.label}.`}
+	h1="Which student loan plan am I on?"
+	subtitle={`Choose where you applied for student finance, when your course started and what the loan was for. The answer comes from the gov.uk rules, read on ${longDate(STUDENT_LOAN_PLAN_RULES.verified)}, with the threshold and rate for ${year.label}.`}
+	breadcrumb="Which student loan plan am I on?"
+	formLabel="Your student loan"
+	faqs={faqs}
+	limits="It matches your answers to the plan gov.uk lists. It cannot see your loan account, so the plan in your online repayment account or active plan type letter is the record. It does not cover loans from outside the UK and never suggests whether to repay early."
+	related={[
+		{ title: 'Student loan repayment calculator', href: '/calculators/student-loan-repayment/', desc: 'What your plan repays a year and a month on your pay.' },
+		guideLink('which-student-loan-plan', 'Every plan side by side, with what each repays at three salaries.'),
+		{ title: 'Take-home pay calculator', href: '/calculators/take-home-pay/', desc: 'Pay after tax, National Insurance and the student loan.' },
+	]}
+>
+	<Fragment slot="how">
+		<ol>
+			<li><strong>Who lent the money.</strong> {body('saas')} loans are {PLAN_LABEL.plan4} and {body('sfni')} loans are {PLAN_LABEL.plan1}, whatever the start date.</li>
+			<li><strong>When the course started.</strong> For {body('sfe')} and {body('sfw')}, the dates that split the plans are {longDate(middle.from!)} and, in England only, {longDate(latest.from!)}.</li>
+			<li><strong>What the loan was for.</strong> Undergraduate courses, PGCEs and the other loans follow the undergraduate plan for the period; a master's or doctoral loan is the Postgraduate Loan.</li>
+			<li><strong>Threshold and rate.</strong> The plan's yearly threshold and rate for the tax year chosen, from the rules file.</li>
+		</ol>
+		<p>The rules come from <a href={STUDENT_LOAN_PLAN_RULES.source} rel="noopener">which repayment plan you're on</a> on gov.uk, read on {longDate(STUDENT_LOAN_PLAN_RULES.verified)}, with a copy kept on that date.</p>
+	</Fragment>
+</SimpleCalculator>

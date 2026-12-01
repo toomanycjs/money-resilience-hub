@@ -45,6 +45,16 @@ import {
 	type MileageVehicle,
 	type Plan,
 } from '@money-resilience-hub/rules';
+import {
+	studentLoanPlan,
+	studentLoanRepayment,
+	studentLoanStartPeriods,
+	STUDENT_FINANCE_BODIES,
+	STUDENT_LOAN_COURSES,
+	STUDENT_LOAN_TOUCHES,
+	type StudentFinanceBody,
+	type StudentLoanCourse,
+} from '@money-resilience-hub/rules';
 import { isNation } from './schema.ts';
 
 export interface SimpleField {
@@ -112,7 +122,42 @@ function isReason(x: unknown): x is LisaReason {
 	return typeof x === 'string' && (LISA_REASONS as string[]).includes(x);
 }
 
+const startPeriods = studentLoanStartPeriods();
+/** Bodies whose plan depends on the start date and the course; the others have one plan for everyone. */
+const DATED_BODIES = ['sfe', 'sfw'];
+
 export const TOOLS: Record<string, SimpleTool> = {
+	'student-loan-plan': {
+		id: 'student-loan-plan',
+		fields: [
+			{ id: 'body', label: 'You applied for student finance to', type: 'select', options: STUDENT_FINANCE_BODIES.map((b) => ({ value: b.id, label: b.label })), default: 'sfe', help: 'The body for where you lived when you started, not where you studied.' },
+			{ id: 'started', label: 'Your course started', type: 'select', options: startPeriods.map((p) => ({ value: p.value, label: p.label })), default: startPeriods[startPeriods.length - 1].value, showWhen: { field: 'body', values: DATED_BODIES } },
+			{ id: 'course', label: 'What the loan was for', type: 'select', options: STUDENT_LOAN_COURSES.map((c) => ({ value: c.id, label: c.label })), default: 'undergraduate' },
+			taxYearField,
+		],
+		touches: STUDENT_LOAN_TOUCHES,
+		hasTaxYear: true,
+		amountHeading: 'Result',
+		compute: (f, asAt) =>
+			studentLoanPlan({
+				body: (STUDENT_FINANCE_BODIES.some((b) => b.id === f.body) ? f.body : 'sfe') as StudentFinanceBody,
+				started: startPeriods.some((p) => p.value === f.started) ? f.started : startPeriods[startPeriods.length - 1].value,
+				course: (STUDENT_LOAN_COURSES.some((c) => c.id === f.course) ? f.course : 'undergraduate') as StudentLoanCourse,
+				taxYear: yearOf(f),
+				asAt,
+			}),
+	},
+	'student-loan-repayment': {
+		id: 'student-loan-repayment',
+		fields: [
+			{ id: 'salary', label: 'Pay', type: 'money', unit: 'a year', default: '35000', placeholder: '35000', help: 'Before tax, from one job. Include bonuses and overtime.' },
+			{ id: 'plan', label: 'Repayment plan', type: 'select', options: PLANS.map((p) => ({ value: p, label: PLAN_LABEL[p] })), default: 'plan2' },
+			taxYearField,
+		],
+		touches: STUDENT_LOAN_TOUCHES,
+		hasTaxYear: true,
+		compute: (f, asAt) => studentLoanRepayment({ salary: parseMoney(f.salary, '35000'), plan: (PLANS as string[]).includes(f.plan) ? (f.plan as Plan) : 'plan2', taxYear: yearOf(f), asAt }),
+	},
 	'savings-tax': {
 		id: 'savings-tax',
 		fields: [

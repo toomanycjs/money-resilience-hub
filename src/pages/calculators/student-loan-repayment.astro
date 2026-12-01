@@ -1,0 +1,79 @@
+---
+import { getYear, nextYear, resolve, studentLoanRepayment, PLANS, PLAN_LABEL, RulesUnavailableError, STATUS_LABEL } from '@money-resilience-hub/rules';
+import { longDate, money, pct } from '@money-resilience-hub/calculators';
+import { BUILD_DATE, CURRENT_YEAR } from '../../config/site';
+import SimpleCalculator from '../../layouts/SimpleCalculator.astro';
+import { guideLink } from '../../lib/guides';
+
+const year = getYear(CURRENT_YEAR.taxYear);
+const next = nextYear(year.taxYear);
+const asAt = BUILD_DATE;
+const value = (plan: (typeof PLANS)[number]) => ({
+	threshold: resolve(year.studentLoans[plan].threshold, `studentLoans.${plan}.threshold`, asAt).value,
+	rate: resolve(year.studentLoans[plan].rate, `studentLoans.${plan}.rate`, asAt).value,
+});
+const p2 = value('plan2');
+const pg = value('postgraduate');
+const example = 40000;
+const ex = studentLoanRepayment({ salary: example, plan: 'plan2', taxYear: year.taxYear, asAt, compare: false });
+const exPg = studentLoanRepayment({ salary: example, plan: 'postgraduate', taxYear: year.taxYear, asAt, compare: false });
+const nextFor = (plan: (typeof PLANS)[number]) => {
+	if (!next) return 'no later year is recorded';
+	const leaf = next.studentLoans[plan].threshold;
+	try {
+		return `${money(resolve(leaf, `studentLoans.${plan}.threshold`, next.starts).value, 0)} (${STATUS_LABEL[leaf.status].toLowerCase()})`;
+	} catch (e) {
+		if (!(e instanceof RulesUnavailableError)) throw e;
+		return 'not set yet';
+	}
+};
+
+const faqs = [
+	{
+		q: `How much student loan do I repay on ${money(example, 0)}?`,
+		a: `On ${PLAN_LABEL.plan2}, ${pct(p2.rate)} of the ${money(ex.facts.slice as number, 0)} above ${money(p2.threshold, 0)}: ${money(ex.headline.amount, 0)} a year, or ${money(ex.facts.monthly as number, 0)} a month through payroll in ${year.label}. A postgraduate loan on the same pay adds ${money(exPg.headline.amount, 0)} a year.`,
+	},
+	{
+		q: `What is the student loan threshold for ${year.label}?`,
+		a: `${PLANS.map((p) => `${PLAN_LABEL[p]} ${money(value(p).threshold, 0)}`).join(', ')} a year. Plans 1, 2, 4 and 5 repay ${pct(p2.rate)} above the threshold and the postgraduate loan ${pct(pg.rate)}.`,
+	},
+	{
+		q: next ? `What is the student loan threshold for ${next.label}?` : 'What is next year\'s threshold?',
+		a: next ? `${PLANS.map((p) => `${PLAN_LABEL[p]} ${nextFor(p)}`).join(', ')}. A threshold that is not set yet cannot be used, so the calculator says so for that year.` : 'No later tax year is recorded yet.',
+	},
+	{
+		q: 'Why is twelve times the monthly figure not the yearly figure?',
+		a: 'Payroll works out each month on its own against a twelfth of the yearly threshold and rounds each deduction down to a pound. The yearly figure works on the whole year at once, so the two can differ by a few pounds. A refund can be claimed if more was repaid than was due for the year.',
+	},
+	{
+		q: 'Does the amount I owe change what I repay?',
+		a: 'No. Repayments depend on income above the threshold only. The balance and the interest rate change how long repayments last, not how much is taken each month.',
+	},
+];
+---
+
+<SimpleCalculator
+	tool="student-loan-repayment"
+	title={`Student loan repayment calculator ${year.label}, every plan`}
+	description={`Work out your student loan repayment a year and a month on any salary for Plan 1, 2, 4, 5 or a postgraduate loan in ${year.label}, with the threshold and rate used.`}
+	h1="Student loan repayment calculator"
+	subtitle={`Tax year ${year.label}. Shows what a plan repays in a year and through a month of payroll, with the threshold and rate it used, for Plan 1, 2, 4, 5 or a postgraduate loan.`}
+	breadcrumb="Student loan repayment calculator"
+	formLabel="Your pay and plan"
+	faqs={faqs}
+	limits="It covers one plan on pay from one job, through PAYE. It does not add plans together, model Self Assessment, voluntary repayments, interest or the balance, or say when a loan is written off. It never suggests whether to repay early."
+	related={[
+		{ title: 'Which student loan plan am I on?', href: '/calculators/student-loan-plan/', desc: 'Three questions matched to the plan gov.uk lists.' },
+		guideLink('which-student-loan-plan', 'Every plan side by side, and how more than one plan is repaid.'),
+		{ title: `Rates and allowances for ${year.label}`, href: `/rates/${year.taxYear}/`, desc: 'Every threshold this tool uses, with its source and the date it was checked.' },
+	]}
+>
+	<Fragment slot="how">
+		<ol>
+			<li><strong>Threshold.</strong> The plan's yearly threshold for the tax year chosen, from the rules file. {PLAN_LABEL.plan2} is {money(p2.threshold, 0)} in {year.label}.</li>
+			<li><strong>Yearly repayment.</strong> The plan rate on pay above the threshold, rounded down to a pound.</li>
+			<li><strong>Monthly repayment.</strong> A twelfth of the pay, less a twelfth of the threshold rounded down to a penny, times the rate, rounded down to a pound. This is what payroll takes each month.</li>
+		</ol>
+		<p>If you do not know your plan, the <a href="/calculators/student-loan-plan/">student loan plan checker</a> finds it from where and when you started. The rounding conventions are listed in the <a href="/methodology/">methodology</a>, and the figures were checked on {longDate(ex.rulesUsed.verifiedTo)}.</p>
+	</Fragment>
+</SimpleCalculator>

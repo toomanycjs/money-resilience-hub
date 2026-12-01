@@ -1,0 +1,76 @@
+[
+  {
+    "id": "sl-repay-govuk-plan1-33000",
+    "title": "gov.uk how much you repay: Plan 1 on £33,000 a year repays £45 a month",
+    "fn": "studentLoanRepayment",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/repaying-your-student-loan/what-you-pay"],
+    "input": { "salary": 33000, "plan": "plan1" },
+    "expected": { "monthly": 45, "threshold": 26900, "rate": 0.09, "yearly": 549 },
+    "working": "gov.uk example: £2,750 a month less the Plan 1 threshold, 9% of £509 = £45.81, repaid as £45. Yearly: (33,000 - 26,900) x 9% = £549."
+  },
+  {
+    "id": "sl-repay-govuk-plan4-36000",
+    "title": "gov.uk how much you repay: Plan 4 on £36,000 a year repays £16 a month",
+    "fn": "studentLoanRepayment",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/repaying-your-student-loan/what-you-pay"],
+    "input": { "salary": 36000, "plan": "plan4" },
+    "expected": { "monthly": 16, "threshold": 33795, "yearly": 198 },
+    "working": "gov.uk example: £3,000 a month less the Plan 4 threshold, 9% of £184 = £16.56, repaid as £16. Yearly: (36,000 - 33,795) x 9% = 198.45, rounded down to £198."
+  },
+  {
+    "id": "sl-repay-monthly-threshold-penny",
+    "title": "Edge case: Plan 2 monthly threshold is £2,448.75 as the employer rates page lists it",
+    "fn": "studentLoanRepayment",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"],
+    "input": { "salary": 40000, "plan": "plan2" },
+    "expected": { "monthlyThreshold": 2448.75, "monthly": 79, "yearly": 955, "twelveMonths": 948 },
+    "working": "40,000 / 12 = 3,333.33; less 2,448.75 = 884.58; 9% = 79.61, rounded down to £79. Yearly (40,000 - 29,385) x 9% = 955.35, rounded down to £955."
+  },
+  {
+    "id": "sl-repay-postgraduate-six-percent",
+    "title": "Edge case: the postgraduate loan repays 6% above £21,000",
+    "fn": "studentLoanRepayment",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/repaying-your-student-loan/what-you-pay"],
+    "input": { "salary": 30000, "plan": "postgraduate" },
+    "expected": { "threshold": 21000, "rate": 0.06, "yearly": 540, "monthlyThreshold": 1750, "monthly": 45 },
+    "working": "(30,000 - 21,000) x 6% = 540. Monthly: 2,500 - 1,750 = 750 x 6% = 45."
+  },
+  {
+    "id": "sl-repay-below-threshold",
+    "title": "Edge case: pay at the Plan 5 threshold repays nothing",
+    "fn": "studentLoanRepayment",
+    "taxYear": "2026-27",
+    "sources": ["https://www.gov.uk/repaying-your-student-loan/what-you-pay"],
+    "input": { "salary": 25000, "plan": "plan5" },
+    "expected": { "yearly": 0, "monthly": 0 },
+    "working": "Pay equal to the threshold is not above it."
+  },
+  {
+    "id": "sl-repay-plan2-frozen-2027",
+    "title": "Plan 2 in 2027/28 uses the frozen £29,385 threshold",
+    "fn": "studentLoanRepayment",
+    "taxYear": "2027-28",
+    "sources": ["https://www.gov.uk/repaying-your-student-loan/what-you-pay"],
+    "input": { "salary": 40000, "plan": "plan2" },
+    "expected": { "threshold": 29385, "yearly": 955 },
+    "working": "The Plan 2 threshold stays at £29,385 to the end of 2029-30."
+  },
+  { "id": "sl-plan-sfe-2023-undergraduate", "title": "gov.uk which plan: Student Finance England, course from 1 August 2023, undergraduate is Plan 5", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2023-08-01", "course": "undergraduate" }, "expected": { "plan": "plan5", "threshold": 25000, "rate": 0.09 } },
+  { "id": "sl-plan-sfe-2023-lle", "title": "gov.uk which plan: Student Finance England, Lifelong Learning Entitlement from 1 August 2023 is Plan 5", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2023-08-01", "course": "lifelong-learning" }, "expected": { "plan": "plan5" } },
+  { "id": "sl-plan-sfe-2023-short-course", "title": "gov.uk which plan: Student Finance England, Higher Education Short Course Loan from 1 August 2023 is Plan 2", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2023-08-01", "course": "short-course" }, "expected": { "plan": "plan2" } },
+  { "id": "sl-plan-sfe-2023-postgraduate", "title": "gov.uk which plan: Student Finance England, master's from 1 August 2023 is the Postgraduate Loan", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2023-08-01", "course": "postgraduate" }, "expected": { "plan": "postgraduate", "threshold": 21000, "rate": 0.06 } },
+  { "id": "sl-plan-sfe-2012-undergraduate", "title": "gov.uk which plan: Student Finance England, 1 September 2012 to 31 July 2023, undergraduate is Plan 2", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2012-09-01", "course": "undergraduate" }, "expected": { "plan": "plan2", "threshold": 29385 } },
+  { "id": "sl-plan-sfe-2012-pgce", "title": "gov.uk which plan: Student Finance England, PGCE between 2012 and 2023 is Plan 2", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2012-09-01", "course": "pgce" }, "expected": { "plan": "plan2" } },
+  { "id": "sl-plan-sfe-2012-lle-not-listed", "title": "Edge case: gov.uk lists no plan for the Lifelong Learning Entitlement before 1 August 2023", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2012-09-01", "course": "lifelong-learning" }, "expected": { "plan": "none" } },
+  { "id": "sl-plan-sfe-before-2012", "title": "gov.uk which plan: Student Finance England, course before 1 September 2012 is Plan 1", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "earlier", "course": "undergraduate" }, "expected": { "plan": "plan1", "threshold": 26900 } },
+  { "id": "sl-plan-sfw-2023-undergraduate", "title": "gov.uk which plan: Student Finance Wales, any course from 1 September 2012 including after 2023, undergraduate is Plan 2", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfw", "started": "2023-08-01", "course": "undergraduate" }, "expected": { "plan": "plan2" } },
+  { "id": "sl-plan-sfw-postgraduate", "title": "gov.uk which plan: Student Finance Wales, master's from 1 September 2012 is the Postgraduate Loan", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfw", "started": "2012-09-01", "course": "postgraduate" }, "expected": { "plan": "postgraduate" } },
+  { "id": "sl-plan-sfw-before-2012", "title": "gov.uk which plan: Student Finance Wales, course before 1 September 2012 is Plan 1", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfw", "started": "earlier", "course": "postgraduate" }, "expected": { "plan": "plan1" } },
+  { "id": "sl-plan-saas-any", "title": "gov.uk which plan: Student Awards Agency Scotland is Plan 4 whatever the start date", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "saas", "started": "earlier", "course": "postgraduate" }, "expected": { "plan": "plan4", "threshold": 33795 } },
+  { "id": "sl-plan-sfni-any", "title": "gov.uk which plan: Student Finance Northern Ireland is Plan 1 whatever the start date", "fn": "studentLoanPlan", "taxYear": "2026-27", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfni", "started": "2023-08-01", "course": "undergraduate" }, "expected": { "plan": "plan1" } },
+  { "id": "sl-plan-2027-unset-threshold", "title": "Edge case: in 2027/28 the Plan 5 threshold is unset, so the quiz names the plan and shows the rate only", "fn": "studentLoanPlan", "taxYear": "2027-28", "sources": ["https://www.gov.uk/repaying-your-student-loan/which-repayment-plan-you-are-on"], "input": { "body": "sfe", "started": "2023-08-01", "course": "undergraduate" }, "expected": { "plan": "plan5", "rate": 0.09 } }
+]
